@@ -181,7 +181,7 @@ const TEXT = {
   manipOpts:  [["yes","이유를 말해 주었다"], ["no","이유 없이 되묻기만 했다"], ["dk","기억나지 않는다"]],
   cmQ: "의견 (선택)",
   cmPlaceholder: "남기고 싶은 말이 있으면 적어 주세요. (선택)",
-  ioQ: "나중에 약 15분 정도의 짧은 인터뷰에 참여해 주실 수 있나요?",
+  ioQ: "나중에 약 10분 정도의 짧은 인터뷰에 참여해 주실 수 있나요?",
   ioOpts: [["yes","네, 가능합니다"], ["no","아니요"]]
 };
 
@@ -328,7 +328,7 @@ function screenIntro(){
       el("li", { text: "영상의 자막은 영어입니다. 사람의 지시와 로봇의 말이 모두 자막으로 나옵니다." }),
       el("li", { text: "영상은 한 번만 재생되며, 되감기와 다시 보기는 할 수 없습니다." }),
       el("li", { text: "자막을 끝까지 읽어 주세요. 영상이 끝나면 질문이 나타납니다." }),
-      el("li", { text: "한 번 진행하면 이전 화면으로 돌아갈 수 없습니다." }),
+      el("li", { text: "질문들 사이에서는 '이전'으로 돌아갈 수 있지만, 영상으로는 돌아갈 수 없습니다." }),
       el("li", { text: "조용한 곳에서, 가능하면 PC나 태블릿 화면으로 봐 주세요." })),
     el("p", { class: "sub", text: "소리가 있어도 없어도 괜찮습니다. 영상의 자막이 읽히는지 확인하며 진행해 주세요." }),
     el("div", { class: "row" }, btn)));
@@ -525,7 +525,7 @@ function runStep(idx, c, stage, si){
     } else runStep(idx, c, stage, si + 1);
   });
 
-  questionPage(idx, si, stage, title, sub, body, [next, back]);
+  questionPage(idx, si, stage, title, sub, body, [back, next]);   // 왼쪽 '이전', 오른쪽 '다음'
 }
 
 /* ---------- 마지막 문항 ---------- */
