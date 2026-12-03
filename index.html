@@ -594,7 +594,7 @@ function screenPost(){
   const cm = el("textarea", { placeholder: TEXT.cmPlaceholder, style: "min-height:90px" });
   const io = radios("io", TEXT.ioOpts);
   const useIo = !!CONFIG.interview;   // false 이면 인터뷰 문항을 숨기고 요구하지 않는다
-  const btn = nextBtn("제출", false);
+  const btn = nextBtn("다음", false);   // 뒤에 사후 질문이 이어지므로 '제출' 대신 '다음'
   const check = () => btn.disabled = !(age.value && exp.val() && eng.val() && pb.val()
     && att.complete() && manip.every(m => m.node.val()) && (!useIo || io.val()));
   [age, exp, eng, pb, io, manipBlock].forEach(n => n.addEventListener("change", check)); att.onchange(check);
