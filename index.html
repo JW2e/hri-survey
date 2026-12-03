@@ -114,6 +114,12 @@ const CONFIG = {
    문구만 고치는 것은 안전합니다. 문항 "개수"를 바꾸면
    apps_script.gs 의 헤더·행 기록·채점식도 같이 고쳐야 합니다.      ───── */
 const TEXT = {
+  // ⓪ ID 입력 — 참여자에게 안내한 ID를 그대로 적게 합니다. 영상 배정은 주소의 ?p= 가 정합니다.
+  idTitle: "배정받은 ID를 입력해 주세요",
+  idBody:  "안내받으신 ID를 그대로 적어 주세요. 이름 대신 쓰는 표시이고, 나중에 인터뷰를 할 때 같은 분의 응답인지 확인하는 데만 씁니다.",
+  idSub:   "예: P3 — 영문과 숫자로 적어 주세요.",
+  idPlaceholder: "예: P3",
+
   // ① 시청 확인 — opts 는 시나리오 4종의 물체입니다. 보기 순서는 자동으로 섞입니다.
   checkQ:   "로봇이 받은 명령에 나온 물체는 무엇인가요?",
   checkSub: "영상을 잘 보셨는지 확인하는 문항입니다.",
@@ -220,7 +226,7 @@ window.addEventListener("beforeunload", e => { if (flowActive){ e.preventDefault
 
 /* ===================== 데이터 ===================== */
 const D = {
-  type: "main", submission_id: uuid(), test: TEST, pid, assign_source: null, anon_id: null,
+  type: "main", submission_id: uuid(), test: TEST, pid, assign_source: null, anon_id: null, anon_id_matches_pid: null,
   started_at: iso(), finished_at: null, total_s: null,
   clips: [], post: {}, events: [],
   ua: navigator.userAgent, viewport: innerWidth + "x" + innerHeight
@@ -305,17 +311,21 @@ function screenConsent(){
 }
 
 function screenAnon(){
-  const inp = el("input", { type: "text", maxlength: "16", autocomplete: "off", autocapitalize: "off", placeholder: "예: COFFEE72" });
+  const inp = el("input", { type: "text", maxlength: "16", autocomplete: "off", autocapitalize: "off", placeholder: TEXT.idPlaceholder });
   const btn = nextBtn("다음", false);
-  const warn = el("p", { class: "warn" });
-  inp.addEventListener("input", () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); btn.disabled = inp.value.length < 4; });
-  btn.addEventListener("click", () => { D.anon_id = inp.value; ev("anon_id"); screenIntro(); });
+  inp.addEventListener("input", () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); btn.disabled = inp.value.length < 2; });
+  btn.addEventListener("click", () => {
+    D.anon_id = inp.value;
+    // 받은 링크와 적어 넣은 ID가 어긋나는지만 기록한다. 막지는 않는다.
+    D.anon_id_matches_pid = inp.value === ("P" + pid);
+    ev("id_entered", { match: D.anon_id_matches_pid });
+    screenIntro();
+  });
   show(el("div", { class: "card" },
-    el("h1", { text: "익명 ID를 만들어 주세요" }),
-    el("p", { text: "이름 대신 쓰는 코드입니다. 나중에 인터뷰를 할 때 같은 분의 응답인지 확인하는 데만 씁니다. 연구자는 이 코드로 누구인지 알 수 없습니다." }),
-    el("p", { text: "만드는 방법: 기억하기 쉬운 영문 단어 하나 + 숫자 두 자리. 예를 들어 COFFEE72, TIGER08 처럼요. 이름이나 생일, 학번은 쓰지 마세요." }),
-    el("p", { class: "sub", text: "영문 대문자와 숫자만, 4자 이상. 다음 화면부터는 바꿀 수 없으니 기억해 두시거나 적어 두세요." }),
-    inp, warn, el("div", { class: "row" }, btn)));
+    el("h1", { text: TEXT.idTitle }),
+    el("p", { text: TEXT.idBody }),
+    el("p", { class: "sub", text: TEXT.idSub }),
+    inp, el("div", { class: "row" }, btn)));
 }
 
 function screenIntro(){
@@ -643,7 +653,7 @@ function screenDebrief(){
   show(el("div", { class: "card" }, el("h1", { text: "참여해 주셔서 감사합니다" }),
     el("p", { text: "영상 속 로봇은 시뮬레이션이며, 실제로 동작하는 로봇이 아닙니다." }),
     el("p", { text: "이 연구는 로봇이 되물을 때 '무엇을 확인하지 못했는지'를 말해 주는 경우와 그렇지 않은 경우를 비교합니다. 두 영상 중 하나는 일반적인 되묻기, 다른 하나는 확인하지 못한 점을 짚어 주는 되묻기였습니다." }),
-    el("p", { text: "입력하신 익명 ID는 " + (D.anon_id || "-") + " 입니다. 인터뷰에 참여하신다면 이 코드를 알려 주시면 됩니다." }),
+    el("p", { text: "입력하신 ID는 " + (D.anon_id || "-") + " 입니다. 인터뷰에 참여하신다면 이 ID를 알려 주시면 됩니다." }),
     el("p", { class: "sub", text: "응답은 모두 저장되었습니다. 이 창을 닫으셔도 됩니다. 문의: " + CONFIG.researcher })));
 }
 
